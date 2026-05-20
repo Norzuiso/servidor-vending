@@ -25,7 +25,7 @@ func main() {
 		log.Fatal(err)
 	}
 	for _, product := range response.Items {
-		log.Printf("producto %d: %s", product.GetName(), product.GetPriceCents())
+		log.Printf("producto %s: %d", product.GetName(), product.GetPriceCents())
 	}
 
 }

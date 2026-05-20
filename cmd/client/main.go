@@ -1,25 +1,31 @@
 package main
 
 import (
+	"context"
 	"log"
-	"net"
 
 	vendingv1 "github.com/Norzuiso/protocol/gen/go/vending/v1"
-	"github.com/Norzuiso/servidor/internal/vending"
+
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 func main() {
-	listen, err := net.Listen("tcp", ":50051")
+	conn, err := grpc.NewClient("localhost:50051",
+		grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		log.Fatal(err)
 	}
-	grpcServer := grpc.NewServer()
-	vendingv1.RegisterVendingMachineServiceServer(grpcServer, vending.NewServer())
+	defer conn.Close()
 
-	log.Println("Server listening port :50051")
-	if err := grpcServer.Serve(listen); err != nil {
+	client := vendingv1.NewVendingMachineServiceClient(conn)
+
+	response, err := client.ListProducts(context.Background(), &vendingv1.ListProductsRequest{})
+	if err != nil {
 		log.Fatal(err)
+	}
+	for _, product := range response.Items {
+		log.Printf("producto %d: %s", product.GetName(), product.GetPriceCents())
 	}
 
 }

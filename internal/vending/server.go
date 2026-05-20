@@ -4,6 +4,8 @@ import (
 	"context"
 
 	vendingv1 "github.com/Norzuiso/protocol/gen/go/vending/v1"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type Server struct {
@@ -28,4 +30,18 @@ func (s *Server) ListProducts(ctx context.Context, req *vendingv1.ListProductsRe
 		response.Items = append(response.Items, product)
 	}
 	return response, nil
+}
+
+func (s *Server) DispenseProduct(ctx context.Context, req *vendingv1.DispenseProductRequest) (*vendingv1.DispenseProductResponse, error) {
+	item, ok := s.products[req.ProductId]
+	if !ok {
+		return nil, status.Errorf(codes.NotFound, "Product %d does not exists", req.ProductId)
+	}
+
+	if item.Stock <= 0 {
+		return nil, status.Errorf(codes.FailedPrecondition, "Product %d does not have stock", req.ProductId)
+	}
+
+	item.Stock--
+	return &vendingv1.DispenseProductResponse{}, nil
 }
